@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Derby Days — the passion behind football's fiercest rivalries</title>
+<meta name="description" content="An interactive tribute to football's greatest rivalries — the derbies fans build their lives around." />
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --panel: #14141c;
+    --ink: #f4f4f8;
+    --muted: #9a9aae;
+    --line: #26263a;
+    --accent: #ff3b6b;
+    --pitch: #0d2818;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--bg); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+  a { color: var(--accent); }
+
+  header { text-align: center; padding: 54px 20px 20px; }
+  .kicker { letter-spacing: .32em; text-transform: uppercase; font-size: 12px; color: var(--accent); font-weight: 700; }
+  h1 { font-size: clamp(38px, 8vw, 76px); line-height: .96; margin: 12px 0 10px; font-weight: 800; letter-spacing: -.02em; }
+  header p { color: var(--muted); max-width: 620px; margin: 0 auto; font-size: 17px; line-height: 1.5; }
+
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 12px 18px 80px; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; margin-top: 28px; }
+  .card {
+    position: relative; background: var(--panel); border: 1px solid var(--line);
+    border-radius: 14px; padding: 16px; cursor: pointer; overflow: hidden;
+    color: var(--ink); font-family: inherit; text-align: left;
+    transition: transform .18s ease, border-color .18s ease;
+  }
+  .card:hover, .card:focus-visible { transform: translateY(-3px); border-color: var(--accent); outline: none; }
+  .card .swatch { display: flex; height: 8px; border-radius: 99px; overflow: hidden; margin-bottom: 12px; }
+  .card .swatch span { flex: 1; }
+  .card h3 { font-size: 17px; margin-bottom: 4px; }
+  .card .nick { color: var(--muted); font-size: 13px; margin-bottom: 12px; min-height: 32px; }
+  .meter { height: 6px; background: #22222e; border-radius: 99px; overflow: hidden; }
+  .meter > i { display: block; height: 100%; background: linear-gradient(90deg, #ff9b3b, var(--accent)); border-radius: 99px; }
+  .card .score { font-size: 12px; color: var(--muted); margin-top: 6px; display: flex; justify-content: space-between; }
+  .card .score b { color: var(--ink); }
+
+  /* modal */
+  .scrim { position: fixed; inset: 0; background: rgba(4,4,8,.72); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 50; }
+  .scrim.on { display: flex; }
+  .modal { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; max-width: 640px; width: 100%; padding: 0; overflow: hidden; animation: pop .22s ease; }
+  @keyframes pop { from { transform: scale(.96); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .modal .head { padding: 22px 24px 18px; }
+  .modal .nick2 { color: var(--accent); font-size: 12px; letter-spacing: .18em; text-transform: uppercase; font-weight: 700; }
+  .modal h2 { font-size: 30px; margin: 8px 0 2px; }
+  .modal .region { color: var(--muted); font-size: 13px; }
+
+  .versus { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; padding: 6px 24px 4px; }
+  .team { text-align: center; }
+  .badge { width: 46px; height: 46px; border-radius: 50%; margin: 0 auto 8px; border: 2px solid rgba(255,255,255,.3); }
+  .team span { font-weight: 700; font-size: 15px; }
+  .vs { font-weight: 800; color: var(--muted); font-size: 13px; }
+
+  .passion { padding: 18px 24px 6px; }
+  .passion .lbl { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  .bigmeter { height: 14px; background: #22222e; border-radius: 99px; overflow: hidden; }
+  .bigmeter > i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #ff9b3b, var(--accent)); border-radius: 99px; transition: width 1s cubic-bezier(.2,.8,.2,1); }
+
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 18px 24px; }
+  .stat { background: #0f0f16; border: 1px solid var(--line); border-radius: 12px; padding: 12px; text-align: center; }
+  .stat b { display: block; font-size: 22px; }
+  .stat small { color: var(--muted); font-size: 11px; letter-spacing: .05em; }
+
+  .story { padding: 4px 24px 24px; color: #d5d5e2; line-height: 1.55; font-size: 15px; }
+  .story .moment { border-left: 3px solid var(--accent); padding-left: 12px; color: var(--muted); font-style: italic; margin-top: 12px; }
+
+  .close { position: absolute; top: 14px; right: 16px; background: none; border: none; color: var(--muted); font-size: 26px; cursor: pointer; line-height: 1; }
+
+  footer { text-align: center; color: var(--muted); font-size: 13px; padding: 30px 20px 60px; border-top: 1px solid var(--line); }
+  footer a { text-decoration: none; }
+  .hint { text-align: center; color: var(--muted); font-size: 13px; margin-top: 8px; }
+</style>
+</head>
+<body>
+  <header>
+    <div class="kicker">Derby Days</div>
+    <h1>The rivalries fans<br/>build their lives around</h1>
+    <p>Passion is the whole point of football. These are the derbies where love, loathing and belonging collide. Tap one.</p>
+  </header>
+
+  <main class="wrap">
+    <div id="grid" class="grid" role="list"></div>
+    <p class="hint">12 rivalries · scored 0–100 for sheer intensity</p>
+  </main>
+
+  <footer>
+    Built for the DEV Weekend Challenge · Passion Edition ·
+    <a href="https://github.com/fernforge-arcade/derby-days">source on GitHub</a>
+  </footer>
+
+  <div id="scrim" class="scrim" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <div class="modal" style="position:relative">
+      <button class="close" id="close" aria-label="Close">×</button>
+      <div class="head">
+        <div class="nick2" id="mNick"></div>
+        <h2 id="mTitle"></h2>
+        <div class="region" id="mRegion"></div>
+      </div>
+      <div class="versus">
+        <div class="team"><div class="badge" id="bA"></div><span id="tA"></span></div>
+        <div class="vs">VS</div>
+        <div class="team"><div class="badge" id="bB"></div><span id="tB"></span></div>
+      </div>
+      <div class="passion">
+        <div class="lbl"><span>Passion index</span><span id="mScoreLbl"></span></div>
+        <div class="bigmeter"><i id="mBar"></i></div>
+      </div>
+      <div class="stats">
+        <div class="stat"><b id="sSince"></b><small>FIRST MET</small></div>
+        <div class="stat"><b id="sMeet"></b><small>MEETINGS</small></div>
+        <div class="stat"><b id="sScore"></b><small>INTENSITY</small></div>
+      </div>
+      <div class="story">
+        <div id="mBlurb"></div>
+        <div class="moment" id="mMoment"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script>
+    const grid = document.getElementById('grid');
+    const scrim = document.getElementById('scrim');
+
+    RIVALRIES.sort((x, y) => y.intensity - x.intensity).forEach(r => {
+      const el = document.createElement('button');
+      el.className = 'card';
+      el.setAttribute('role', 'listitem');
+      el.innerHTML = `
+        <div class="swatch"><span style="background:${r.aColor}"></span><span style="background:${r.bColor}"></span></div>
+        <h3>${r.a} <span style="color:var(--muted)">v</span> ${r.b}</h3>
+        <div class="nick">${r.nickname}</div>
+        <div class="meter"><i style="width:${r.intensity}%"></i></div>
+        <div class="score"><span>${r.region}</span><b>${r.intensity}</b></div>`;
+      el.addEventListener('click', () => open(r));
+      grid.appendChild(el);
+    });
+
+    function open(r) {
+      document.getElementById('mNick').textContent = r.nickname;
+      document.getElementById('mTitle').textContent = `${r.a} vs ${r.b}`;
+      document.getElementById('mRegion').textContent = r.region;
+      document.getElementById('tA').textContent = r.a;
+      document.getElementById('tB').textContent = r.b;
+      document.getElementById('bA').style.background = r.aColor;
+      document.getElementById('bB').style.background = r.bColor;
+      document.getElementById('sSince').textContent = r.since;
+      document.getElementById('sMeet').textContent = r.meetings + '+';
+      document.getElementById('sScore').textContent = r.intensity;
+      document.getElementById('mScoreLbl').textContent = r.intensity + ' / 100';
+      document.getElementById('mBlurb').textContent = r.blurb;
+      document.getElementById('mMoment').textContent = r.moment;
+      const bar = document.getElementById('mBar');
+      bar.style.width = '0';
+      scrim.classList.add('on');
+      requestAnimationFrame(() => setTimeout(() => bar.style.width = r.intensity + '%', 60));
+    }
+    function close() { scrim.classList.remove('on'); }
+    document.getElementById('close').addEventListener('click', close);
+    scrim.addEventListener('click', e => { if (e.target === scrim) close(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+  </script>
+</body>
+</html>
